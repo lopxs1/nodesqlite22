@@ -1,30 +1,68 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text } from 'react-native-paper';
 import GradientButton from './GradientButton';
 
-export default function ScreenContent({ title, onPress }: { title: string; onPress: () => void }) {
+type ScreenContentProps = { title: string; onPress: () => void };
+
+export default function ScreenContent({ title, onPress }: ScreenContentProps) {
   return (
-    <View style={styles.screen}>
-      <Text style={styles.text}>{title}</Text>
-      <GradientButton label={title} onPress={onPress} />
-    </View>
+    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right', 'bottom']}>
+      <View style={styles.screen}>
+        <View style={styles.card}>
+          <Text style={styles.kicker}>Fluxo principal</Text>
+          <Text style={styles.text}>{title}</Text>
+          <Text style={styles.subtext}>Tudo o que voce precisa continuar esta aqui.</Text>
+          <GradientButton label="Abrir" onPress={onPress} colors={['#00B4D8', '#0096C7', '#023E8A']} />
+        </View>
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: '#F5F1ED',
+  },
   screen: {
     flex: 1,
-    backgroundColor: '#000',
+    backgroundColor: '#F5F1ED',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 20,
+    padding: 24,
+  },
+  card: {
+    width: '100%',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    padding: 24,
+    shadowColor: '#1F2937',
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.12,
+    shadowRadius: 16,
+    elevation: 8,
+    borderWidth: 1,
+    borderColor: '#E5DFD3',
+  },
+  kicker: {
+    color: '#6B7280',
+    fontSize: 14,
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+    marginBottom: 6,
   },
   text: {
-    color: '#fff',
+    color: '#0B2545',
     fontSize: 24,
-    fontWeight: '600',
-    marginBottom: 20,
-    textAlign: 'center',
+    fontWeight: '800',
+    marginBottom: 8,
+  },
+  subtext: {
+    color: '#4B5563',
+    fontSize: 15,
+    marginBottom: 18,
+    lineHeight: 22,
   },
 });

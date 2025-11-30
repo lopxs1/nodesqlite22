@@ -1,23 +1,23 @@
 import React from 'react';
-import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import { TouchableOpacity, StyleSheet } from 'react-native';
 import { Text } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
 
-export default function GradientButton({
-  label,
-  onPress,
-  colors,
-}: {
+const defaultColors = ['#FFD166', '#FF8C42', '#FF3C38'];
+
+type GradientButtonProps = {
   label: string;
   onPress: () => void;
-  colors: string[];
-}) {
+  colors?: string[];
+};
+
+export default function GradientButton({ label, onPress, colors = defaultColors }: GradientButtonProps) {
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.85} style={styles.button}>
+    <TouchableOpacity onPress={onPress} activeOpacity={0.9} style={styles.button}>
       <LinearGradient
         colors={colors}
         start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
+        end={{ x: 1, y: 0 }}
         style={styles.gradient}
       >
         <Text style={styles.buttonText}>{label}</Text>
@@ -28,23 +28,25 @@ export default function GradientButton({
 
 const styles = StyleSheet.create({
   button: {
-    alignSelf: 'stretch', // ou 'center', dependendo do layout
+    alignSelf: 'stretch',
   },
   gradient: {
-    paddingVertical: 14,
-    borderRadius: 12,
+    paddingVertical: 16,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 6,
-    elevation: 4,
+    shadowColor: '#1F2937',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
+    elevation: 6,
+    borderWidth: 1,
+    borderColor: 'rgba(12, 32, 63, 0.15)',
   },
   buttonText: {
-    color: '#fff',
-    fontWeight: 'bold',
+    color: '#0B2545',
+    fontWeight: '800',
     fontSize: 16,
-    textAlign: 'center',
+    letterSpacing: 0.5,
   },
 });

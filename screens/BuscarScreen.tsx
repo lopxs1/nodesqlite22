@@ -1,6 +1,7 @@
 // screens/BuscarScreen.tsx
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, FlatList, Text, TouchableOpacity, Modal, StyleSheet, Alert, ScrollView } from 'react-native';
+import { View, FlatList, Text, TouchableOpacity, Modal, StyleSheet, Alert } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Card, Button, TextInput } from 'react-native-paper';
 import { useFocusEffect } from '@react-navigation/native';
 import GradientButton from '../shared/GradientButton';
@@ -24,14 +25,13 @@ export default function BuscarScreen() {
         setUsers(result || []);
       }
     } catch (error) {
-      console.error('Erro ao carregar usuários:', error);
-      Alert.alert('Erro', 'Não foi possível carregar os usuários');
+      console.error('Erro ao carregar usuarios:', error);
+      Alert.alert('Erro', 'Nao foi possivel carregar os usuarios');
     } finally {
       setLoading(false);
     }
   }, []);
 
-  // Carregar usuários quando a tela ganhar foco
   useFocusEffect(
     useCallback(() => {
       loadUsers();
@@ -41,15 +41,13 @@ export default function BuscarScreen() {
   const handleSelectUser = (user: any) => setSelectedUser(user);
   const handleCloseModal = () => setSelectedUser(null);
 
-  // Função para abrir modal de edição
   const handleEditUser = (user: any) => {
     setEditingUser(user);
     setEditNome(user.NOME_US);
     setEditEmail(user.EMAIL_US);
-    setSelectedUser(null); // Fechar modal de detalhes
+    setSelectedUser(null);
   };
 
-  // Função para salvar edição
   const handleSaveEdit = async () => {
     if (!editNome.trim() || !editEmail.trim()) {
       Alert.alert('Erro', 'Preencha todos os campos');
@@ -60,248 +58,293 @@ export default function BuscarScreen() {
       const db = await Conexao();
       if (db) {
         await updateUsuario(db, editingUser.ID_US, editNome.trim(), editEmail.trim());
-        Alert.alert('Sucesso', 'Usuário atualizado com sucesso!');
+        Alert.alert('Pronto', 'Usuario atualizado e pronto para uso.');
         setEditingUser(null);
-        loadUsers(); // Recarregar lista
+        loadUsers();
       }
     } catch (error) {
-      console.error('Erro ao atualizar usuário:', error);
-      Alert.alert('Erro', 'Não foi possível atualizar o usuário');
+      console.error('Erro ao atualizar usuario:', error);
+      Alert.alert('Erro', 'Nao foi possivel atualizar o usuario');
     }
   };
 
-  // Função para excluir usuário
   const handleDeleteUser = (user: any) => {
     Alert.alert(
-      'Confirmar Exclusão',
-      `Deseja realmente excluir o usuário ${user.NOME_US}?`,
+      'Confirmar exclusao',
+      `Remover ${user.NOME_US} da base?`,
       [
         { text: 'Cancelar', style: 'cancel' },
-        { 
-          text: 'Excluir', 
+        {
+          text: 'Excluir',
           style: 'destructive',
           onPress: async () => {
             try {
               const db = await Conexao();
               if (db) {
                 await deleteUsuario(db, user.ID_US);
-                Alert.alert('Sucesso', 'Usuário excluído com sucesso!');
-                setSelectedUser(null); // <- ADICIONAR ESTA LINHA
-                loadUsers(); // Recarregar lista
+                Alert.alert('Sucesso', 'Usuario removido.');
+                setSelectedUser(null);
+                loadUsers();
               }
             } catch (error) {
-              console.error('Erro ao excluir usuário:', error);
-              Alert.alert('Erro', 'Não foi possível excluir o usuário');
+              console.error('Erro ao excluir usuario:', error);
+              Alert.alert('Erro', 'Nao foi possivel excluir o usuario');
             }
-          }
-        }
+          },
+        },
       ]
     );
   };
 
   const inputTheme = {
     colors: {
-      text: '#fff',
-      primary: '#fff',
-      placeholder: '#ccc',
+      text: '#0B2545',
+      primary: '#FF8C42',
+      placeholder: '#7A7A7A',
+      background: '#FFFFFF',
     },
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Buscar Usuários</Text>
+    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right', 'bottom']}>
+      <View style={styles.container}>
+        <Text style={styles.kicker}>Base ativa</Text>
+        <Text style={styles.title}>Explorar usuarios</Text>
+        <Text style={styles.subtitle}>Consulte, refine ou apague os registros sem sair daqui.</Text>
 
-      {loading ? (
-        <Text style={styles.loadingText}>Carregando usuários...</Text>
-      ) : (
-        <FlatList
-          data={users}
-          keyExtractor={(item) => item.ID_US.toString()}
-          renderItem={({ item }) => (
-            <TouchableOpacity onPress={() => handleSelectUser(item)}>
-              <Card style={styles.card}>
-                <Card.Content>
-                  <Text style={styles.userName}>{item.NOME_US}</Text>
-                  <Text style={styles.userEmail}>{item.EMAIL_US}</Text>
-                </Card.Content>
-              </Card>
-            </TouchableOpacity>
-          )}
-          ListEmptyComponent={
-            <Text style={styles.emptyText}>Nenhum usuário encontrado</Text>
-          }
-        />
-      )}
-
-      {/* Modal de Detalhes do Usuário */}
-      <Modal visible={!!selectedUser} animationType="slide" transparent>
-        <View style={styles.modalBackground}>
-          <Card style={styles.modalCard}>
-            {selectedUser && (
-              <View>
-                <Text style={styles.modalUserName}>{selectedUser.NOME_US}</Text>
-                <Text style={styles.modalUserEmail}>{selectedUser.EMAIL_US}</Text>
-
-                <View style={styles.actionButtons}>
-                  <View style={styles.buttonWrapper}>
-                    <GradientButton
-                      label="Editar"
-                      onPress={() => handleEditUser(selectedUser)}
-                      colors={['#4CAF50', '#81C784']}
-                    />
-                  </View>
-                  <View style={styles.buttonWrapper}>
-                    <GradientButton
-                      label="Excluir"
-                      onPress={() => handleDeleteUser(selectedUser)}
-                      colors={['#FF416C', '#FF4B2B']}
-                    />
-                  </View>
-                </View>
-
-                <Button onPress={handleCloseModal} style={styles.closeButton}>
-                  Fechar
-                </Button>
-              </View>
+        {loading ? (
+          <Text style={styles.loadingText}>Sincronizando registros...</Text>
+        ) : (
+          <FlatList
+            data={users}
+            keyExtractor={(item) => item.ID_US.toString()}
+            contentContainerStyle={styles.listContent}
+            renderItem={({ item }) => (
+              <TouchableOpacity onPress={() => handleSelectUser(item)}>
+                <Card style={styles.card}>
+                  <Card.Content>
+                    <Text style={styles.userName}>{item.NOME_US}</Text>
+                    <Text style={styles.userEmail}>{item.EMAIL_US}</Text>
+                  </Card.Content>
+                </Card>
+              </TouchableOpacity>
             )}
-          </Card>
-        </View>
-      </Modal>
+            ListEmptyComponent={<Text style={styles.emptyText}>Nenhum usuario por aqui. Adicione o primeiro.</Text>}
+          />
+        )}
 
-      {/* Modal de Edição */}
-      <Modal visible={!!editingUser} animationType="slide" transparent>
-        <View style={styles.modalBackground}>
-          <Card style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Editar Usuário</Text>
-            
-            <TextInput
-              label="Nome"
-              value={editNome}
-              onChangeText={setEditNome}
-              mode="outlined"
-              style={styles.input}
-              textColor="#fff"
-              theme={inputTheme}
-            />
-            
-            <TextInput
-              label="Email"
-              value={editEmail}
-              onChangeText={setEditEmail}
-              mode="outlined"
-              keyboardType="email-address"
-              style={styles.input}
-              textColor="#fff"
-              theme={inputTheme}
-            />
+        <Modal visible={!!selectedUser} animationType="slide" transparent>
+          <View style={styles.modalBackground}>
+            <Card style={styles.modalCard}>
+              {selectedUser && (
+                <View>
+                  <Text style={styles.modalKicker}>Registro selecionado</Text>
+                  <Text style={styles.modalUserName}>{selectedUser.NOME_US}</Text>
+                  <Text style={styles.modalUserEmail}>{selectedUser.EMAIL_US}</Text>
 
-            <View style={styles.actionButtons}>
-              <View style={styles.buttonWrapper}>
-                <GradientButton
-                  label="Cancelar"
-                  onPress={() => setEditingUser(null)}
-                  colors={['#666', '#999']}
-                />
+                  <View style={styles.actionButtons}>
+                    <View style={styles.buttonWrapper}>
+                      <GradientButton
+                        label="Editar dados"
+                        onPress={() => handleEditUser(selectedUser)}
+                        colors={['#00B4D8', '#0096C7', '#023E8A']}
+                      />
+                    </View>
+                    <View style={styles.buttonWrapper}>
+                      <GradientButton
+                        label="Excluir"
+                        onPress={() => handleDeleteUser(selectedUser)}
+                        colors={['#FF8C42', '#FF6B35', '#FF3C38']}
+                      />
+                    </View>
+                  </View>
+
+                  <Button onPress={handleCloseModal} style={styles.closeButton} textColor="#0B2545">
+                    Fechar
+                  </Button>
+                </View>
+              )}
+            </Card>
+          </View>
+        </Modal>
+
+        <Modal visible={!!editingUser} animationType="slide" transparent>
+          <View style={styles.modalBackground}>
+            <Card style={styles.modalCard}>
+              <Text style={styles.modalKicker}>Atualizar usuario</Text>
+              <Text style={styles.modalTitle}>Ajuste rapido</Text>
+
+              <TextInput
+                label="Nome"
+                value={editNome}
+                onChangeText={setEditNome}
+                mode="outlined"
+                style={styles.input}
+                theme={inputTheme}
+              />
+
+              <TextInput
+                label="Email"
+                value={editEmail}
+                onChangeText={setEditEmail}
+                mode="outlined"
+                keyboardType="email-address"
+                style={styles.input}
+                theme={inputTheme}
+              />
+
+              <View style={styles.actionButtons}>
+                <View style={styles.buttonWrapper}>
+                  <GradientButton
+                    label="Cancelar"
+                    onPress={() => setEditingUser(null)}
+                    colors={['#E5E7EB', '#D1D5DB', '#9CA3AF']}
+                  />
+                </View>
+                <View style={styles.buttonWrapper}>
+                  <GradientButton
+                    label="Salvar"
+                    onPress={handleSaveEdit}
+                    colors={['#00B4D8', '#0096C7', '#023E8A']}
+                  />
+                </View>
               </View>
-              <View style={styles.buttonWrapper}>
-                <GradientButton
-                  label="Salvar"
-                  onPress={handleSaveEdit}
-                  colors={['#4CAF50', '#81C784']}
-                />
-              </View>
-            </View>
-          </Card>
-        </View>
-      </Modal>
-    </View>
+            </Card>
+          </View>
+        </Modal>
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { 
-    flex: 1, 
-    backgroundColor: '#000', 
-    padding: 20, 
-    justifyContent: 'center' 
+  safeArea: {
+    flex: 1,
+    backgroundColor: '#F5F1ED',
   },
-  title: { 
-    color: '#fff', 
-    fontSize: 24, 
-    fontWeight: 'bold', 
-    marginBottom: 20, 
-    textAlign: 'center' 
+  container: {
+    flex: 1,
+    backgroundColor: '#F5F1ED',
+    padding: 20,
+    paddingBottom: 28,
+  },
+  kicker: {
+    color: '#6B7280',
+    fontSize: 13,
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+    marginTop: 10,
+  },
+  title: {
+    color: '#0B2545',
+    fontSize: 26,
+    fontWeight: '800',
+    marginTop: 4,
+  },
+  subtitle: {
+    color: '#4B5563',
+    fontSize: 15,
+    marginTop: 6,
+    marginBottom: 16,
+    lineHeight: 22,
   },
   loadingText: {
-    color: '#fff',
+    color: '#0B2545',
     fontSize: 16,
     textAlign: 'center',
-    marginTop: 50
+    marginTop: 50,
+  },
+  listContent: {
+    paddingBottom: 24,
   },
   emptyText: {
-    color: '#aaa',
+    color: '#6B7280',
     fontSize: 16,
     textAlign: 'center',
-    marginTop: 50
+    marginTop: 40,
   },
   card: {
     marginBottom: 12,
-    backgroundColor: '#222'
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#E5DFD3',
+    shadowColor: '#1F2937',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+    elevation: 4,
   },
   userName: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600'
+    color: '#0B2545',
+    fontSize: 17,
+    fontWeight: '700',
+    marginBottom: 4,
   },
   userEmail: {
-    color: '#aaa',
-    fontSize: 14
+    color: '#4B5563',
+    fontSize: 14,
   },
   modalBackground: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.7)',
+    backgroundColor: 'rgba(10, 20, 40, 0.35)',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 20,
+    padding: 18,
   },
-  modalCard: { 
-    width: '100%', 
-    backgroundColor: '#222', 
-    padding: 16,
-    maxHeight: '80%'
+  modalCard: {
+    width: '100%',
+    backgroundColor: '#FFFFFF',
+    padding: 18,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: '#E5DFD3',
+    shadowColor: '#1F2937',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.12,
+    shadowRadius: 18,
+    elevation: 8,
+    maxHeight: '85%',
+  },
+  modalKicker: {
+    color: '#6B7280',
+    fontSize: 13,
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+    marginBottom: 4,
   },
   modalTitle: {
-    color: '#fff',
+    color: '#0B2545',
     fontSize: 20,
-    fontWeight: 'bold',
-    marginBottom: 16,
-    textAlign: 'center'
+    fontWeight: '800',
+    marginBottom: 12,
   },
   modalUserName: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginBottom: 8
+    color: '#0B2545',
+    fontSize: 20,
+    fontWeight: '800',
+    marginBottom: 6,
   },
   modalUserEmail: {
-    color: '#aaa',
-    fontSize: 14,
-    marginBottom: 16
+    color: '#4B5563',
+    fontSize: 15,
+    marginBottom: 16,
   },
   input: {
-    backgroundColor: '#000',
-    marginBottom: 16
+    backgroundColor: '#FFFFFF',
+    borderRadius: 10,
+    marginBottom: 14,
   },
-  actionButtons: { 
-    flexDirection: 'row', 
-    justifyContent: 'space-between', 
-    marginTop: 16 
+  actionButtons: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 12,
   },
-  buttonWrapper: { 
-    flex: 1, 
-    marginHorizontal: 5 
+  buttonWrapper: {
+    flex: 1,
+    marginHorizontal: 5,
   },
   closeButton: {
-    marginTop: 12
+    marginTop: 10,
   },
 });
